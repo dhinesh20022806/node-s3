@@ -6,6 +6,9 @@ lint:
 fmt:
 	golangci-lint fmt
 
+run:
+	go run main.go
+
 test:
 	go test ./...
 
