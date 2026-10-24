@@ -14,7 +14,9 @@ I will explain top down apporach
 
 dispatcher - this is the responsible for receive write request from data routine service and assign jobs to worker in round robin algorithm.
 
-worker - this is main component that write on file, workers are fired up even before request comes in and owns their files based on incremenatal number initial it's zero and it's presitience stored on disk when program about to crash. these increamental atomic variable so it's guarantee that each worker owns different files . it's check file before write the object to file. if file exceed the 4GB or it's maked as read only files and create new one then write the file. each worker have upper bound to prevent oom error.
+worker - this is main component that write on file, workers are fired up even before request comes in and owns their files based on incremenatal number initial it's zero and it's presitience stored on disk when program about to crash.
+
+These increamental atomic variable so it's guarantee that each worker owns different files . it's check file before write the object to file. if file exceed the 4GB or it's maked as read only files and create new one then write the file. each worker have upper bound to prevent oom error.
 
 after write the file, the worker return Result in go channels about any err, filename - where it's stored, starting address , length of bytes. then store the meta information on sqlite
 
