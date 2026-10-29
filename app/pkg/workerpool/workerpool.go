@@ -17,13 +17,14 @@ type WorkerPool struct {
 func NewWorkerPool(queueSize int, numWorker int, allocator *fileallocator.FileAllocator) *WorkerPool {
 
 	pool := &WorkerPool{
-		Workers:   make([]*worker.Worker, 0, numWorker),
+		Workers:   make([]*worker.Worker, 0),
 		queueSize: queueSize,
 	}
 
 	for i := 0; i < numWorker; i++ {
 		work := worker.NewWorker(i, make(chan worker.WorkerJob, queueSize), allocator, &pool.wg)
 		pool.Workers = append(pool.Workers, work)
+		// pool.Workers[i] = work
 
 	}
 	return pool

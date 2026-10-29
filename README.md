@@ -28,3 +28,30 @@ like a-z, a1-z1, .... an-zn.
 ### Read Request
 
 it's simple compare the write request lookups the sqlite against object key and pick up the file read at address to length of bytes return it.
+
+it's should be develop on local machine with docker helps
+
+one line
+
+create one script to start entire product
+
+gos3 login
+
+gos3 signup
+username
+password
+
+gos3 create bucket bucketName
+
+gos3 PUT
+
+gos3 GET
+
+## Performance & Benchmarks
+
+the following benchmarks show how object storage engine works when single file with mutex for concurrent access vs dedicate file to each goroutinue upto physical cors availble in system.
+
+| file           | iterations | Ops/sec      | Memory usage | allocation/ sec   |
+| -------------- | ---------- | ------------ | ------------ | ----------------- |
+| single         | 21844      | 55155 ns/op  | 112 b/op     | 3 allocation/op   |
+| dedicated file | 10000      | 313759 ns/op | 338 B/op     | 10 allocation /op |

@@ -1,3 +1,4 @@
+// Package service provides storeobject and getobject which called from remote server
 package service
 
 import (
@@ -14,13 +15,16 @@ import (
 	"github.com/dhinesh20022806/node-s3/app/pkg/worker"
 )
 
+// Object type is empty struct for now.
 type Object struct {
 }
 
+// NewObject create Object
 func NewObject() *Object {
 	return &Object{}
 }
 
+// StoreObject receiver which called from RPC, data pass to worker
 func (o *Object) StoreObject(ctx context.Context, req *genpb.StoreObjectRequest) error {
 
 	job := worker.WorkerJob{
@@ -68,6 +72,7 @@ func (o *Object) StoreObject(ctx context.Context, req *genpb.StoreObjectRequest)
 
 }
 
+// GetObject recevicer return bytes which is called from RPC
 func (o *Object) GetObject(ctx context.Context, req *genpb.GetObjectRequest) ([]byte, error) {
 
 	object, err := dbx.Select(req.ObjectId)

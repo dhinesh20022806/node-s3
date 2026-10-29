@@ -1,3 +1,4 @@
+// Package server is listen both rest and gRPC
 package server
 
 import (

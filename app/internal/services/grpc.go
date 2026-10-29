@@ -1,3 +1,4 @@
+// Package services provides abstract of grpcserver
 package services
 
 import (
@@ -13,12 +14,14 @@ type grpcServer struct {
 	address string
 }
 
+// NewGrpcServer creates a new gRPC server with the given address
 func NewGrpcServer(address string) *grpcServer {
 	return &grpcServer{
 		address: address,
 	}
 }
 
+// Run listen on tcp port to given address
 func (g *grpcServer) Run() error {
 	lis, err := net.Listen("tcp", g.address)
 
