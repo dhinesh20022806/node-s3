@@ -30,13 +30,13 @@ func NewWorkerPool(queueSize int, numWorker int, allocator *fileallocator.FileAl
 	return pool
 }
 
-func (p *WorkerPool) Start() {
+func (p *WorkerPool) Start(dataDir string) {
 
 	for _, worker := range p.Workers {
 
 		p.wg.Add(1)
 
-		go worker.Run()
+		go worker.Run(dataDir)
 	}
 
 }

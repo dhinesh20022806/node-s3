@@ -92,7 +92,7 @@ func BenchmarkMultiThread(b *testing.B) {
 	no_worker := runtime.GOMAXPROCS(0)
 
 	workerPool := workerpool.NewWorkerPool(8, no_worker, fileAlloc)
-	workerPool.Start()
+	workerPool.Start("./data")
 	dispatcher.NewDispatcher(workerPool)
 
 	b.ResetTimer()

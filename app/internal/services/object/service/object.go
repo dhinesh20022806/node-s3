@@ -9,6 +9,9 @@ import (
 	"os"
 	"time"
 
+	. "github.com/dhinesh20022806/node-s3/app/pkg/redis"
+	"github.com/dhinesh20022806/node-s3/app/utils"
+
 	genpb "github.com/dhinesh20022806/grpc_service/proto/gen"
 	"github.com/dhinesh20022806/node-s3/app/pkg/dbx"
 	"github.com/dhinesh20022806/node-s3/app/pkg/dispatcher"
@@ -53,6 +56,25 @@ func (o *Object) StoreObject(ctx context.Context, req *genpb.StoreObjectRequest)
 
 		if err != nil {
 			return err
+		}
+
+		ctx := context.Background()
+		val, err := Client.Get(ctx, MY_DESIGNATION).Result()
+
+		if val == "LEADER" {
+
+			items, err := Client.LRange(ctx, MY_DESTINATION, 0, -1).Result()
+
+			if err != nil {
+
+			}
+			publicIp := utils.WhatisMyIP()
+			for _, item := range items {
+				err = dbx.InsertReplication(req.ObjectId, publicIp, item, dbx.StatusPending)
+				if err != nil {
+					slog.Info("failed to insert replication", "object_id", req.ObjectId)
+				}
+			}
 		}
 
 		fmt.Printf("\nfile inserted\n")

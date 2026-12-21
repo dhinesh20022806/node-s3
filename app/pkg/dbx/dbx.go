@@ -104,7 +104,14 @@ type Replication struct {
 	Status        string
 }
 
-func InsertReplication(objectID, sourceIP, destinationIp, status string) error {
+type ReplicationStatus string
+
+const (
+	StatusPending  ReplicationStatus = "pending"
+	StatusComplete ReplicationStatus = "completed"
+)
+
+func InsertReplication(objectID, sourceIP, destinationIp string, status ReplicationStatus) error {
 
 	query := `
 
@@ -143,7 +150,7 @@ func CompleteStatusReplication(ID int64) error {
 
 	queryUpdate := `UPDATE replication_logs SET status = ? WHERE id = ?`
 
-	_, err := conn.Exec(queryUpdate)
+	_, err := conn.Exec(queryUpdate, StatusComplete, ID)
 
 	if err != nil {
 		return fmt.Errorf("failed to update the replication log status to more: %v", err)
@@ -158,7 +165,7 @@ func ReadReplicationLog(after *Cursor) ([]Replication, error) {
 	var args []any
 	var replications []Replication
 
-	args = append(args, "PENDING")
+	args = append(args, StatusPending)
 	if after != nil {
 		query += "AND id > ?"
 		args = append(args, after.ID)
