@@ -35,18 +35,6 @@ one line
 
 create one script to start entire product
 
-gos3 login
-
-gos3 signup
-username
-password
-
-gos3 create bucket bucketName
-
-gos3 PUT
-
-gos3 GET
-
 ## Performance & Benchmarks
 
 the following benchmarks show how object storage engine works when single file with mutex for concurrent access vs dedicate file to each goroutinue upto physical cors availble in system.

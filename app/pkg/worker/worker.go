@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	dataDir           = "./data"
 	maxfilesize int64 = 4 << 30
 )
 
@@ -50,18 +49,18 @@ func (w *Worker) SetCurrentFile(file string) {
 	w.currentFile = file
 }
 
-func (w *Worker) Run() {
+func (w *Worker) Run(dataDir string) {
 
 	defer w.wg.Done()
 
-	if err := w.OpenFile(); err != nil {
+	if err := w.OpenFile(dataDir); err != nil {
 
 		slog.Info("file Open err", "err", err)
 	}
 
 	for job := range w.Job {
 
-		result := w.HandleWrite(job.Data)
+		result := w.HandleWrite(job.Data, dataDir)
 
 		slog.Info("Result returned", "result fileName", result.Filename)
 		job.Result <- result
@@ -72,7 +71,7 @@ func (w *Worker) Run() {
 
 }
 
-func (w *Worker) OpenFile() error {
+func (w *Worker) OpenFile(dataDir string) error {
 
 	filename := w.allocator.Next()
 
@@ -95,7 +94,7 @@ func (w *Worker) OpenFile() error {
 	return nil
 }
 
-func (w *Worker) HandleWrite(data []byte) WriteResult {
+func (w *Worker) HandleWrite(data []byte, dataDir string) WriteResult {
 
 	dataSize := len(data)
 
@@ -106,7 +105,7 @@ func (w *Worker) HandleWrite(data []byte) WriteResult {
 
 	if w.currentSize+dataSize > int(maxfilesize) {
 
-		err := w.OpenFile()
+		err := w.OpenFile(dataDir)
 		slog.Info("openNewFile", "newFileName", w.currentFile)
 
 		if err != nil {

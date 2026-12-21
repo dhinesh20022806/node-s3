@@ -3,6 +3,7 @@ package dbx
 import (
 	"database/sql"
 	"fmt"
+	"log/slog"
 
 	//    import sqlite
 	_ "github.com/mattn/go-sqlite3"
@@ -89,4 +90,109 @@ func Select(object_key string) (*Object, error) {
 	}
 
 	return &object, nil
+}
+
+type Cursor struct {
+	ID int64
+}
+
+type Replication struct {
+	ID            int64
+	ObjectID      string
+	SourceIP      string
+	DestinationIP string
+	Status        string
+}
+
+func InsertReplication(objectID, sourceIP, destinationIp, status string) error {
+
+	query := `
+
+	CREATE TABLE IF NOT EXISTS replication_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    object_id INTEGER NOT NULL,
+    source_ip TEXT NOT NULL,
+    destination_ip TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'completed')),
+
+    FOREIGN KEY (object_id) REFERENCES object_table(id)
+);
+`
+
+	queryInsert := `
+		INSERT INTO replication_logs (object_id, source_ip, destination_ip, status) VALUES (?, ?, ?, ?)
+`
+
+	_, err := conn.Exec(query)
+
+	if err != nil {
+		return fmt.Errorf("failed: insert replication log! %v", err)
+	}
+
+	_, err = conn.Exec(queryInsert, objectID, sourceIP, destinationIp, status)
+
+	if err != nil {
+		return fmt.Errorf("failed: insert replication log! %v", err)
+	}
+
+	return nil
+}
+
+func CompleteStatusReplication(ID int64) error {
+
+	queryUpdate := `UPDATE replication_logs SET status = ? WHERE id = ?`
+
+	_, err := conn.Exec(queryUpdate)
+
+	if err != nil {
+		return fmt.Errorf("failed to update the replication log status to more: %v", err)
+	}
+
+	return nil
+}
+
+func ReadReplicationLog(after *Cursor) ([]Replication, error) {
+
+	query := `SELECT id, object_id, source_ip, destination_ip, status WHERE status = ?`
+	var args []any
+	var replications []Replication
+
+	args = append(args, "PENDING")
+	if after != nil {
+		query += "AND id > ?"
+		args = append(args, after.ID)
+	}
+
+	rows, err := conn.Query(query, args)
+
+	if err != nil {
+		return []Replication{}, fmt.Errorf(" %v", err)
+	}
+
+	defer func() {
+		closeErr := rows.Close()
+
+		if err != nil {
+
+			if closeErr != nil {
+				slog.Error("Failed to close rows:", "err", err)
+			}
+			return
+		}
+
+		err = closeErr
+
+	}()
+
+	for rows.Next() {
+
+		var item Replication
+
+		if err := rows.Scan(&item.ID, &item.ObjectID, &item.SourceIP, &item.DestinationIP, &item.Status); err != nil {
+			return []Replication{}, fmt.Errorf("%v", err)
+		}
+		replications = append(replications, item)
+	}
+	return replications, rows.Err()
 }
